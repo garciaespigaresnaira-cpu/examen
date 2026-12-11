@@ -89,62 +89,9 @@ jobs:
 
     steps:
       - name: Escanear imagen con Trivy
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.33.1
         with:
           image-ref: '${{ env.IMAGE_NAME }}:${{ github.sha }}'
           format: 'table'
           exit-code: '1'
           severity: 'CRITICAL'
-        env:
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-
-  deploy:
-    name: 5. Deploy
-    needs: scan
-    runs-on: ubuntu-latest
-
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
-    steps:
-      - name: Configurar SSH
-        env:
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/examen_deploy
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/examen_deploy
-          chmod 600 ~/.ssh/known_hosts
-
-      - name: Desplegar en VPS
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          ssh -i ~/.ssh/examen_deploy \
-            -o StrictHostKeyChecking=yes \
-            -o BatchMode=yes \
-            "$SSH_USER@$SSH_HOST" \
-            "set -e
-             cd ~/stacks/examen
-             export IMAGE_TAG=$IMAGE_TAG
-             docker compose pull
-             docker compose up -d"
-
-      - name: Comprobar HTTPS health
-        run: |
-          STATUS=$(curl --silent --show-error \
-            --retry 5 \
-            --retry-delay 5 \
-            --retry-connrefused \
-            --max-time 15 \
-            --output /dev/null \
-            --write-out '%{http_code}' \
-            https://app.asircloud4asir.es/health)
-
-          echo "Codigo HTTP: $STATUS"
-          test "$STATUS" = "200"
