@@ -1,6 +1,6 @@
 services:
   app:
-    build: .
+    image: ghcr.io/garciaespigaresnaira-cpu/examen:${IMAGE_TAG:-latest}
     container_name: examen-app
     restart: unless-stopped
     env_file:
