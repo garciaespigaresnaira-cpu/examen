@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASIR Cloud - Health</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f1f5f9;
+        color: #1e293b;
+        margin: 0;
+    }
+    header {
+        background: #1e3a5f;
+        color: white;
+        padding: 30px;
+    }
+    main {
+        max-width: 500px;
+        margin: 60px auto;
+        padding: 35px;
+        background: white;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 5px 20px #00000010;
+    }
+    .icono { font-size: 65px; }
+    .verde { color: #15803d; }
+    .rojo { color: #dc2626; }
+    .fila {
+        display: flex;
+        justify-content: space-between;
+        padding: 18px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    a {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 12px 20px;
+        background: #1e3a5f;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>ASIR Cloud</h1>
+    <p>Monitorizacion del servicio</p>
+</header>
+
+<main>
+    {% if correcto %}
+        <div class="icono verde">&#10004;</div>
+        <h1 class="verde">Sistema operativo</h1>
+        <p>La aplicacion funciona correctamente.</p>
+    {% else %}
+        <div class="icono rojo">&#10008;</div>
+        <h1 class="rojo">Error del sistema</h1>
+        <p>No se ha podido conectar con PostgreSQL.</p>
+    {% endif %}
+
+    <div class="fila">
+        <span>Aplicacion Flask</span>
+        <strong class="verde">ONLINE</strong>
+    </div>
+
+    <div class="fila">
+        <span>Base de datos PostgreSQL</span>
+        <strong class="{{ 'verde' if correcto else 'rojo' }}">
+            {{ 'ONLINE' if correcto else 'ERROR' }}
+        </strong>
+    </div>
+
+    <div class="fila">
+        <span>Estado HTTP</span>
+        <strong class="{{ 'verde' if correcto else 'rojo' }}">
+            {{ '200 OK' if correcto else '503 Error' }}
+        </strong>
+    </div>
+
+    <h2 class="{{ 'verde' if correcto else 'rojo' }}">
+        {{ 'Servicio disponible' if correcto else 'Servicio no disponible' }}
+    </h2>
+
+    <a href="/">Volver al inventario</a>
+</main>
+
+</body>
+</html>
+

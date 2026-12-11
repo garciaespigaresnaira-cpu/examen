@@ -1,102 +1,130 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASIR Cloud | Inventario</title>
+<title>ASIR Cloud - Inventario</title>
 <style>
-* { box-sizing: border-box; }
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #0f172a;
-    color: #e2e8f0;
-}
-header {
-    padding: 35px;
-    background: linear-gradient(120deg, #1d4ed8, #0891b2);
-}
-header h1 { margin: 0; font-size: 35px; }
-main {
-    max-width: 1100px;
-    margin: 35px auto;
-    padding: 20px;
-}
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 20px;
-    margin-bottom: 30px;
-}
-.card, section {
-    background: #1e293b;
-    padding: 25px;
-    border-radius: 15px;
-    border: 1px solid #334155;
-}
-.number { font-size: 38px; font-weight: bold; }
-.green { color: #4ade80; }
-.orange { color: #fbbf24; }
-.blue { color: #60a5fa; }
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-th, td {
-    padding: 16px;
-    text-align: left;
-    border-bottom: 1px solid #334155;
-}
-th { color: #93c5fd; }
-tr:hover { background: #263449; }
-a {
-    display: inline-block;
-    padding: 12px 20px;
-    margin: 5px;
-    background: #2563eb;
-    color: white;
-    text-decoration: none;
-    border-radius: 8px;
-}
-footer {
-    text-align: center;
-    color: #94a3b8;
-    padding: 25px;
-}
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+    header {
+        background: #1e3a5f;
+        color: white;
+        padding: 35px;
+    }
+    header h1 { margin: 0; }
+    main {
+        max-width: 1000px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+    .resumen {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+    .tarjeta {
+        flex: 1;
+        min-width: 150px;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px #0000000d;
+    }
+    .numero {
+        font-size: 35px;
+        font-weight: bold;
+    }
+    .verde { color: #15803d; }
+    .naranja { color: #b45309; }
+    .azul { color: #2563eb; }
+    section {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        overflow-x: auto;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    th { background: #e2e8f0; }
+    .estado {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+    .operativo {
+        background: #dcfce7;
+        color: #15803d;
+    }
+    .mantenimiento {
+        background: #fef3c7;
+        color: #b45309;
+    }
+    a {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 12px 20px;
+        background: #1e3a5f;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+    footer {
+        text-align: center;
+        color: #64748b;
+        padding: 25px;
+    }
 </style>
 </head>
 <body>
 
 <header>
-    <h1>ASIR CLOUD</h1>
+    <h1>ASIR Cloud</h1>
     <p>Inventario de infraestructura informatica</p>
-    <p>Naira Garcia Espigares | 2º ASIR</p>
 </header>
 
 <main>
-    <h2>Panel de control</h2>
-
-    <div class="cards">
-        <div class="card">
+    <div class="resumen">
+        <div class="tarjeta">
             <p>Total de equipos</p>
-            <div class="number blue" id="total">...</div>
+            <div class="numero azul">
+                {{ equipos | length }}
+            </div>
         </div>
-        <div class="card">
+
+        <div class="tarjeta">
             <p>Equipos operativos</p>
-            <div class="number green" id="operativos">...</div>
+            <div class="numero verde">
+                {{ equipos | selectattr('estado', 'equalto', 'Operativo') | list | length }}
+            </div>
         </div>
-        <div class="card">
+
+        <div class="tarjeta">
             <p>En mantenimiento</p>
-            <div class="number orange" id="mantenimiento">...</div>
-        </div>
-        <div class="card">
-            <p>Estado del sistema</p>
-            <h2 id="health">Comprobando...</h2>
+            <div class="numero naranja">
+                {{ equipos | selectattr('estado', 'equalto', 'Mantenimiento') | list | length }}
+            </div>
         </div>
     </div>
 
     <section>
-        <h2>Equipos registrados en PostgreSQL</h2>
+        <h2>Inventario de equipos</h2>
+        <p>Datos obtenidos de PostgreSQL mediante Flask.</p>
+
         <table>
             <thead>
                 <tr>
@@ -106,98 +134,31 @@ footer {
                     <th>Estado</th>
                 </tr>
             </thead>
-            <tbody id="equipos"></tbody>
+            <tbody>
+                {% for equipo in equipos %}
+                <tr>
+                    <td>{{ equipo.id }}</td>
+                    <td>{{ equipo.nombre }}</td>
+                    <td>{{ equipo.tipo }}</td>
+                    <td>
+                        <span class="estado {{ 'operativo' if equipo.estado == 'Operativo' else 'mantenimiento' }}">
+                            {{ equipo.estado }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
-        <p id="mensaje"></p>
-    </section>
 
-    <br>
-
-    <section>
-        <h2>Infraestructura del proyecto</h2>
-        <p>Flask - Aplicacion web y API REST.</p>
-        <p>PostgreSQL - Base de datos del inventario.</p>
-        <p>Docker Compose - Gestion de contenedores.</p>
-        <p>Caddy - Proxy inverso y HTTPS.</p>
-        <p>GitHub Actions - Automatizacion CI/CD.</p>
-        <p>Trivy - Analisis de vulnerabilidades.</p>
-
-        <a href="/">Consultar API JSON</a>
-        <a href="/health">Comprobar Health</a>
-        <a href="https://github.com/garciaespigaresnaira-cpu/examen">
-            Repositorio GitHub
-        </a>
-        <a href="https://github.com/garciaespigaresnaira-cpu/examen/actions">
-            Pipeline CI/CD
-        </a>
+        <a href="/health">Comprobar estado del sistema</a>
     </section>
 </main>
 
 <footer>
-    Naira Garcia Espigares | ASIR Cloud 2026
+    Naira García Espigares | 2º ASIR
+    <br>
+    Flask · PostgreSQL · Docker · Caddy
 </footer>
-
-<script>
-async function cargarEquipos() {
-    try {
-        const respuesta = await fetch('/');
-        if (!respuesta.ok) throw new Error('Error API');
-        const equipos = await respuesta.json();
-
-        document.getElementById('total').textContent =
-            equipos.length;
-
-        document.getElementById('operativos').textContent =
-            equipos.filter(e => e.estado === 'Operativo').length;
-
-        document.getElementById('mantenimiento').textContent =
-            equipos.filter(e => e.estado === 'Mantenimiento').length;
-
-        const tabla = document.getElementById('equipos');
-        tabla.replaceChildren();
-
-        equipos.forEach(e => {
-            const fila = tabla.insertRow();
-
-            [e.id, e.nombre, e.tipo, e.estado].forEach((valor, i) => {
-                const celda = fila.insertCell();
-                celda.textContent = valor;
-
-                if (i === 3) {
-                    celda.className = e.estado === 'Operativo'
-                        ? 'green' : 'orange';
-                }
-            });
-        });
-    } catch (error) {
-        document.getElementById('mensaje').textContent =
-            'No se ha podido consultar el inventario.';
-    }
-}
-
-async function comprobarHealth() {
-    const estado = document.getElementById('health');
-
-    try {
-        const respuesta = await fetch('/health');
-        const datos = await respuesta.json();
-
-        if (respuesta.ok && datos.status === 'ok') {
-            estado.textContent = 'ONLINE';
-            estado.className = 'green';
-        } else {
-            throw new Error('Servicio no disponible');
-        }
-    } catch (error) {
-        estado.textContent = 'ERROR';
-        estado.className = 'orange';
-    }
-}
-
-cargarEquipos();
-comprobarHealth();
-setInterval(comprobarHealth, 10000);
-</script>
 
 </body>
 </html>

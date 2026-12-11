@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request
 import psycopg
 import os
 
@@ -15,6 +15,13 @@ def conectar_bd():
     )
 
 
+def quiere_html():
+    return (
+        request.accept_mimetypes["text/html"]
+        > request.accept_mimetypes["application/json"]
+    )
+
+
 @app.route("/")
 def inicio():
     with conectar_bd() as conexion:
@@ -24,7 +31,7 @@ def inicio():
             )
             equipos = cursor.fetchall()
 
-    return jsonify([
+    datos = [
         {
             "id": equipo[0],
             "nombre": equipo[1],
@@ -32,7 +39,12 @@ def inicio():
             "estado": equipo[3]
         }
         for equipo in equipos
-    ])
+    ]
+
+    if quiere_html():
+        return render_template("index.html", equipos=datos)
+
+    return jsonify(datos)
 
 
 @app.route("/health")
@@ -42,14 +54,21 @@ def health():
             with conexion.cursor() as cursor:
                 cursor.execute("SELECT 1")
 
+        if quiere_html():
+            return render_template("health.html", correcto=True), 200
+
         return jsonify({"status": "ok"}), 200
 
     except psycopg.Error:
+        if quiere_html():
+            return render_template("health.html", correcto=False), 503
+
         return jsonify({"status": "error"}), 503
+
 
 @app.route("/panel")
 def panel():
-    return render_template("index.html")
+    return inicio()
 
 
 if __name__ == "__main__":
