@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 import psycopg
 import os
 
@@ -46,6 +46,10 @@ def health():
 
     except psycopg.Error:
         return jsonify({"status": "error"}), 503
+
+@app.route("/panel")
+def panel():
+    return render_template("index.html")
 
 
 if __name__ == "__main__":

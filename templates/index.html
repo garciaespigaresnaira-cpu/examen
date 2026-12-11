@@ -1,0 +1,204 @@
+ <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASIR Cloud | Inventario</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+}
+header {
+    padding: 35px;
+    background: linear-gradient(120deg, #1d4ed8, #0891b2);
+}
+header h1 { margin: 0; font-size: 35px; }
+main {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+.card, section {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #334155;
+}
+.number { font-size: 38px; font-weight: bold; }
+.green { color: #4ade80; }
+.orange { color: #fbbf24; }
+.blue { color: #60a5fa; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #334155;
+}
+th { color: #93c5fd; }
+tr:hover { background: #263449; }
+a {
+    display: inline-block;
+    padding: 12px 20px;
+    margin: 5px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+}
+footer {
+    text-align: center;
+    color: #94a3b8;
+    padding: 25px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>ASIR CLOUD</h1>
+    <p>Inventario de infraestructura informatica</p>
+    <p>Naira Garcia Espigares | 2º ASIR</p>
+</header>
+
+<main>
+    <h2>Panel de control</h2>
+
+    <div class="cards">
+        <div class="card">
+            <p>Total de equipos</p>
+            <div class="number blue" id="total">...</div>
+        </div>
+        <div class="card">
+            <p>Equipos operativos</p>
+            <div class="number green" id="operativos">...</div>
+        </div>
+        <div class="card">
+            <p>En mantenimiento</p>
+            <div class="number orange" id="mantenimiento">...</div>
+        </div>
+        <div class="card">
+            <p>Estado del sistema</p>
+            <h2 id="health">Comprobando...</h2>
+        </div>
+    </div>
+
+    <section>
+        <h2>Equipos registrados en PostgreSQL</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="equipos"></tbody>
+        </table>
+        <p id="mensaje"></p>
+    </section>
+
+    <br>
+
+    <section>
+        <h2>Infraestructura del proyecto</h2>
+        <p>Flask - Aplicacion web y API REST.</p>
+        <p>PostgreSQL - Base de datos del inventario.</p>
+        <p>Docker Compose - Gestion de contenedores.</p>
+        <p>Caddy - Proxy inverso y HTTPS.</p>
+        <p>GitHub Actions - Automatizacion CI/CD.</p>
+        <p>Trivy - Analisis de vulnerabilidades.</p>
+
+        <a href="/">Consultar API JSON</a>
+        <a href="/health">Comprobar Health</a>
+        <a href="https://github.com/garciaespigaresnaira-cpu/examen">
+            Repositorio GitHub
+        </a>
+        <a href="https://github.com/garciaespigaresnaira-cpu/examen/actions">
+            Pipeline CI/CD
+        </a>
+    </section>
+</main>
+
+<footer>
+    Naira Garcia Espigares | ASIR Cloud 2026
+</footer>
+
+<script>
+async function cargarEquipos() {
+    try {
+        const respuesta = await fetch('/');
+        if (!respuesta.ok) throw new Error('Error API');
+        const equipos = await respuesta.json();
+
+        document.getElementById('total').textContent =
+            equipos.length;
+
+        document.getElementById('operativos').textContent =
+            equipos.filter(e => e.estado === 'Operativo').length;
+
+        document.getElementById('mantenimiento').textContent =
+            equipos.filter(e => e.estado === 'Mantenimiento').length;
+
+        const tabla = document.getElementById('equipos');
+        tabla.replaceChildren();
+
+        equipos.forEach(e => {
+            const fila = tabla.insertRow();
+
+            [e.id, e.nombre, e.tipo, e.estado].forEach((valor, i) => {
+                const celda = fila.insertCell();
+                celda.textContent = valor;
+
+                if (i === 3) {
+                    celda.className = e.estado === 'Operativo'
+                        ? 'green' : 'orange';
+                }
+            });
+        });
+    } catch (error) {
+        document.getElementById('mensaje').textContent =
+            'No se ha podido consultar el inventario.';
+    }
+}
+
+async function comprobarHealth() {
+    const estado = document.getElementById('health');
+
+    try {
+        const respuesta = await fetch('/health');
+        const datos = await respuesta.json();
+
+        if (respuesta.ok && datos.status === 'ok') {
+            estado.textContent = 'ONLINE';
+            estado.className = 'green';
+        } else {
+            throw new Error('Servicio no disponible');
+        }
+    } catch (error) {
+        estado.textContent = 'ERROR';
+        estado.className = 'orange';
+    }
+}
+
+cargarEquipos();
+comprobarHealth();
+setInterval(comprobarHealth, 10000);
+</script>
+
+</body>
+</html>
+
